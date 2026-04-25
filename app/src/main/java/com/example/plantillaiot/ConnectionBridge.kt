@@ -6,18 +6,26 @@ class ConnectionBridge(
     var mode: String = "AUTO" // "AUTO", "WIFI", "BT"
 
     fun send(topic: String, message: String) {
-        try {
-            when (mode) {
-                "WIFI" -> if (mqtt.isConnected()) mqtt.publish(topic, message)// (esp32/led , 1)
-                "BT" -> bt.send(message)
-                "AUTO" -> {
-                    if (mqtt.isConnected()) mqtt.publish(topic, message)
-                    else bt.send(message)
+        // Usamos un hilo para no bloquear la UI y evitar el lag del Logcat
+        Thread {
+            try {
+                when (mode) {
+                    "BT" -> bt.send(message)
+                    "WIFI" -> if (mqtt.isConnected()) mqtt.publish(topic, message)
+                    "AUTO" -> {
+                        // --- PRIORIDAD BLUETOOTH PRIMERO ---
+                        if (bt.isConnected()) {
+                            bt.send(message)
+                            android.util.Log.d("Bridge", "Enviado por BT (Prioridad)")
+                        } else if (mqtt.isConnected()) {
+                            mqtt.publish(topic, message)
+                            android.util.Log.d("Bridge", "BT desconectado, enviado por WIFI")
+                        }
+                    }
                 }
+            } catch (e: Exception) {
+                android.util.Log.e("Bridge", "Error al enviar: ${e.message}")
             }
-        } catch (e: Exception) {
-            // Esto evita que la App se cierre ("Crash") si falla el envío
-            android.util.Log.e("Bridge", "Error al enviar: ${e.message}")
-        }
+        }.start()
     }
 }
