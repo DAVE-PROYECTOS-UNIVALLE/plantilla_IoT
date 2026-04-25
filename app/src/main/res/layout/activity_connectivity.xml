@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ConnectivityActivity">
+
+    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <EditText android:id="@+id/etMqttBroker"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Broker: tcp://broker.hivemq.com:1883" />
+
+        <EditText android:id="@+id/etBtMac"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="MAC Bluetooth (00:00...)" />
+
+        <RadioGroup android:id="@+id/rgModeSelection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <RadioButton
+                android:id="@+id/rbModeAuto"
+                android:text="Modo Automático"
+                android:checked="true"
+                android:layout_height="40dp"
+                android:layout_width="match_parent"/>
+            <RadioButton
+                android:id="@+id/rbModeWifi"
+                android:text="Solo WiFi"
+                android:layout_height="40dp"
+                android:layout_width="match_parent"/>
+            <RadioButton
+                android:id="@+id/rbModeBT"
+                android:text="Solo Bluetooth"
+                android:layout_height="40dp"
+                android:layout_width="match_parent"/>
+        </RadioGroup>
+
+        <Button android:id="@+id/btnConnectAll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ESTABLECER CONEXIONES" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

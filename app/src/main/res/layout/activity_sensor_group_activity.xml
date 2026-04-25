@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".SensorGroupActivityA">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView android:id="@+id/tvLiveValue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Valor Sensor: --"
+            android:textSize="24sp"
+            android:textAlignment="center"/>
+
+        <Button android:id="@+id/btnLed1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ENCENDER LED 1 (Pin 5)" />
+
+        <Button android:id="@+id/btnLed2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ENCENDER LED 2 (Pin 18)" />
+
+        <Button android:id="@+id/btnLed3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ENCENDER LED 3 (Pin 19)" />
+
+        <Button android:id="@+id/btnLed4"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ENCENDER LED 4 (Pin 21)" />
+
+        <EditText
+            android:id="@+id/editTextText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ems="10"
+            android:inputType="text"
+            android:text="Name" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
