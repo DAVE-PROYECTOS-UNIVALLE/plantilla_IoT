@@ -13,42 +13,55 @@ class MqttHelper(
 
     fun connect(brokerUrl: String, topic: String) {// tcp://broker.hivemp.com:1883, ruta de esp32
         try {
-            // MemoryPersistence evita guardar mensajes en el disco del celular
+            // EVITAR DUPLICADOS: Si ya está conectado, no creamos otro cliente
+            if (mqttClient?.isConnected == true) {
+                Log.d(TAG, "Ya conectado. Evitando duplicidad de suscripción.")
+                return
+            }
+
+            // LIMPIEZA: Si existe un cliente desconectado, lo cerramos antes de crear uno nuevo
+            mqttClient?.let {
+                if (!it.isConnected) it.close()
+            }
+
             val persistence = MemoryPersistence()
-            mqttClient = MqttClient(brokerUrl, MqttClient.generateClientId(), persistence)
+            // Generamos un ID de cliente único para evitar que el broker nos rechace
+            val clientId = MqttClient.generateClientId()
+            mqttClient = MqttClient(brokerUrl, clientId, persistence)
 
             val options = MqttConnectOptions().apply {
-                isCleanSession = true
+                isCleanSession = true // Esto limpia suscripciones viejas en el broker
                 connectionTimeout = 10
                 keepAliveInterval = 60
+                // Opcional: si usas HiveMQ con usuario/pass, se pondrían aquí
             }
 
             mqttClient?.setCallback(object : MqttCallback {
                 override fun connectionLost(cause: Throwable?) {
-                    onStatusChanged("Conexión perdida: ${cause?.message}")
-                    Log.d(TAG, "Conexión perdida: ${cause?.message}")
-                    // Usamos un Handler para enviar el Toast al hilo principal
+                    Log.e(TAG, "Conexión perdida: ${cause?.message}")
+                    onStatusChanged("Desconectado")
                 }
 
                 override fun messageArrived(topic: String?, message: MqttMessage?) {
-                    val payload = String(message!!.payload)
-                    Log.d(TAG, "Mensaje recibido de [$topic]: $payload")
-                    // Enviamos el dato a la UI a través del callback
-                    onMessageReceived(payload)
+                    message?.let {
+                        val payload = String(it.payload)
+                        // Log único para evitar spam
+                        Log.d(TAG, "Dato de [$topic]: $payload")
+                        onMessageReceived(payload)
+                    }
                 }
 
-                override fun deliveryComplete(token: IMqttDeliveryToken?) {
-                    // Confirmación de que el mensaje llegó al broker
-                }
+                override fun deliveryComplete(token: IMqttDeliveryToken?) {}
             })
 
             mqttClient?.connect(options)
-            mqttClient?.subscribe(topic, 1) // QOS 1 asegura la entrega
-            Log.d(TAG, "Conectado exitosamente al broker y suscrito a $topic")
+            mqttClient?.subscribe(topic, 1)
+            Log.d(TAG, "Conectado exitosamente con ID: $clientId")
+            onStatusChanged("Conectado")
 
         } catch (e: MqttException) {
-            Log.e(TAG, "Error al conectar MQTT: ${e.message}")
-            onStatusChanged("Error de conexión: ${e.message}")
+            Log.e(TAG, "Error al conectar: ${e.reasonCode} - ${e.message}")
+            onStatusChanged("Error: ${e.message}")
         }
     }
 
@@ -73,9 +86,13 @@ class MqttHelper(
 
     fun disconnect() {
         try {
-            mqttClient?.disconnect()
+            if (mqttClient?.isConnected == true) {
+                mqttClient?.disconnect()
+                mqttClient?.close() // Importante cerrar el recurso
+                Log.d(TAG, "Desconectado y cerrado correctamente")
+            }
         } catch (e: MqttException) {
-            e.printStackTrace()
+            Log.e(TAG, "Error al desconectar: ${e.message}")
         }
     }
     fun updateCallback(newCallback: (String) -> Unit) {
