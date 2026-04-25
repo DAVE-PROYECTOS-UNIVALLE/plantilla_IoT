@@ -52,7 +52,16 @@ class ConnectivityActivity : AppCompatActivity() {
             // Conectar en hilos secundarios
             // igual hacer uin verificador en el esp32 para ver sio se conecto por bluetooth un cliente
             Thread {
-                val btsuccess = if (mac.isNotEmpty()) app.btHelper.connect(mac) else false
+                val btsuccess = if (mac.isNotEmpty()) {
+                    // LÓGICA INTELIGENTE:
+                    if (mac.contains(":")) {
+                        // Si tiene ":", es una MAC (ej: AA:BB:CC...)
+                        app.btHelper.connect(mac)
+                    } else {
+                        // Si no, es un nombre (ej: ESP32-GROVER)
+                        app.btHelper.connectByName(mac)
+                    }
+                } else false
                 val mqttsuccess = if (broker.isNotEmpty()) {
                     app.mqttHelper.connect(broker, "esp32/datos")
                     app.mqttHelper.isConnected()
@@ -60,7 +69,11 @@ class ConnectivityActivity : AppCompatActivity() {
 
                 runOnUiThread {
                     if (btsuccess || mqttsuccess) {
-                        Toast.makeText(this, "¡Conexión Exitosa!", Toast.LENGTH_SHORT).show()
+                        val medio = if (btsuccess) "Bluetooth" else "MQTT"
+                        Toast.makeText(
+                            this,
+                            "Conectado vía $medio",
+                            Toast.LENGTH_SHORT).show()
                         // Opcional: Ir automáticamente a la pantalla de sensores
                         // startIntent(Intent(this, SensorGroupActivityA::class.java))
                     } else {

@@ -21,7 +21,8 @@
         <EditText android:id="@+id/etBtMac"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="MAC Bluetooth (00:00...)" />
+            android:hint="Nombre del BT o Dirección MAC" />
+
 
         <RadioGroup android:id="@+id/rgModeSelection"
             android:layout_width="match_parent"

@@ -1,6 +1,8 @@
 package com.example.plantillaiot
 
+import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothSocket
 import android.content.Context
 import java.util.UUID
@@ -16,6 +18,27 @@ class bluetoothHelper(private val context: Context) {
             btSocket?.connect()
             startListening()
             true
+        } catch (e: Exception) { false }
+    }
+
+    // MÉTODO 2: NUEVO - Conectar por Nombre del dispositivo
+    @SuppressLint("MissingPermission")
+    fun connectByName(deviceName: String): Boolean {
+        return try {
+            val bluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
+
+            // Obtenemos la lista de dispositivos ya vinculados
+            val pairedDevices: Set<BluetoothDevice> = bluetoothAdapter.bondedDevices
+
+            // Buscamos el que coincida con el nombre (ignorando mayúsculas/minúsculas)
+            val device = pairedDevices.find { it.name.equals(deviceName, ignoreCase = true) }
+
+            if (device != null) {
+                // Si lo encuentra, usamos su dirección MAC para conectar normalmente
+                return connect(device.address)
+            } else {
+                false // No se encontró ningún dispositivo vinculado con ese nombre
+            }
         } catch (e: Exception) { false }
     }
     private fun startListening() {
